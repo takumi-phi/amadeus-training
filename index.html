@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amadeus Training</title>
+<meta name="claude:search" content="Amadeus Training is a black and crimson strength training log built around the deadlift, squat and bench press. You pick a lift, set the weight on a plate-shaped dial and finish each set with one tap, with optional RPE, a rest timer, weekly effective sets by muscle and an estimated one-rep max trend. Data stays in the browser, with JSON backup and CSV export.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/training.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="splash" class="splash" hidden aria-hidden="true">
+  <div class="splash-inner">
+    <svg class="mark" viewBox="0 0 240 80" aria-hidden="true">
+      <path class="ln alt" pathLength="1" d="M4 8 H40 L96 40" />
+      <path class="ln alt" pathLength="1" d="M4 72 H40 L96 40" />
+      <path class="ln main" pathLength="1" d="M4 40 H96" />
+      <path class="ln out" pathLength="1" d="M96 40 H236" />
+      <circle class="node" cx="96" cy="40" r="3.2" />
+      <rect class="corner" x="170" y="36" width="8" height="8" />
+      <path class="corner" d="M120 22 V16 H128 M228 22 V16 H220 M120 58 V64 H128 M228 58 V64 H220" />
+    </svg>
+    <div class="logo">AMADEUS</div>
+    <div class="sub">TRAINING SYSTEM</div>
+  </div>
+</div>
+
+<header class="bar">
+  <a href="#" class="brand" id="home" aria-label="種目を選ぶ画面へ">AMADEUS</a>
+  <span class="status" id="status" role="status" aria-live="polite"></span>
+  <a href="#menu" class="gear" aria-label="メニュー" id="menuLink">MENU</a>
+  <a href="#config" class="gear" aria-label="設定" id="configLink">SET</a>
+</header>
+<div id="alert" class="alert" role="alert" hidden></div>
+
+<main>
+  <section class="screen" data-screen="home" hidden>
+    <p class="today" id="today"></p>
+    <div class="now" id="now" hidden>
+      <p><b>SESSION</b> <span id="nowInfo"></span></p>
+      <p class="actions"><button id="nowGo" class="primary"></button><button id="nowEnd">終える</button></p>
+    </div>
+    <h1 class="lead">SELECT A LIFT</h1>
+    <nav class="branches lifts" id="lifts" aria-label="種目の分類"></nav>
+    <p class="muted" id="lastInfo"></p>
+  </section>
+
+  <section class="screen" data-screen="lift" hidden>
+    <p><a href="#" class="back">← 分類に戻る</a></p>
+    <h1 id="liftTitle"></h1>
+    <ul class="exs" id="exs"></ul>
+  </section>
+
+  <section class="screen" data-screen="set" hidden>
+    <div class="head"><a class="back" id="setBack" href="#"></a><h1 id="setName"></h1><p id="setPrev" class="muted"></p></div>
+    <div class="focus">
+      <div class="clockside">
+        <div class="weigh">
+          <button id="kgDown" class="step">−</button>
+          <div class="dial" id="dial">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle class="tick" cx="100" cy="100" r="96" pathLength="300" />
+              <g id="ring"></g>
+              <circle class="resttrack" cx="100" cy="100" r="74" />
+              <circle class="rest" id="restRing" cx="100" cy="100" r="74" pathLength="1000" />
+            </svg>
+            <div class="inner">
+              <span class="lbl" id="setNo"></span>
+              <input id="kg" class="kg" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="重量（kg）">
+              <span class="on" id="kgUnit"></span>
+              <span class="restinfo" id="restInfo" role="timer" aria-live="off"></span>
+            </div>
+          </div>
+          <button id="kgUp" class="step">＋</button>
+        </div>
+        <div class="reps"><button id="repDown" class="step" aria-label="回数を1減らす">−</button><p><b id="reps"></b> reps</p><button id="repUp" class="step" aria-label="回数を1増やす">＋</button></div>
+        <button id="done" class="primary">セット完了</button>
+        <div class="rpe" id="rpeBox"><p id="rpeFor" class="muted small"></p><div class="chips" id="rpes" role="group" aria-labelledby="rpeFor"></div></div>
+      </div>
+      <div class="side">
+        <h2>構成（回数×セット）</h2>
+        <div class="chips" id="presets" role="group" aria-label="セット構成"></div>
+        <div class="custom" id="custom" hidden>
+          <div><label for="cReps">回数</label><input id="cReps" type="number" inputmode="numeric" min="1" max="100"></div>
+          <div><label for="cSets">セット</label><input id="cSets" type="number" inputmode="numeric" min="1" max="20"></div>
+          <button id="cGo">この構成にする</button>
+        </div>
+        <h2>区分</h2>
+        <div class="chips" id="kinds" role="group" aria-label="セットの区分"></div>
+        <h2>今回の記録</h2>
+        <ul class="setlist" id="setList"></ul>
+        <p class="actions"><button id="undo">直前のセットを取り消す</button></p>
+        <p class="goal" id="setInfo"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="edit" hidden>
+    <p><a class="back" id="eBack" href="#log">← 戻る</a></p>
+    <h1>SET</h1>
+    <p id="eInfo" class="muted"></p>
+    <label for="eEx">種目</label><select id="eEx"></select>
+    <div class="fields">
+      <div><label for="eKg">重量（kg）</label><input id="eKg" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="eReps">回数</label><input id="eReps" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="eRpe">RPE</label><select id="eRpe"></select></div>
+      <div><label for="eKind">区分</label><select id="eKind"></select></div>
+    </div>
+    <label for="eNote">メモ</label><textarea id="eNote" rows="2" placeholder="ノーベルト、止めを長く など"></textarea>
+    <p class="error" id="eErr" role="alert" hidden></p>
+    <p class="actions"><button id="eSave" class="primary">保存</button><button id="eDel" class="danger">このセットを削除</button></p>
+  </section>
+
+  <section class="screen" data-screen="menu" hidden>
+    <p class="lead">SELECT A BRANCH</p>
+    <nav class="branches" id="branches" aria-label="メニュー">
+      <button class="branch" data-to="log"><b>LOG</b><span>トレーニングの記録</span></button>
+      <button class="branch" data-to="review"><b>REVIEW</b><span>部位別の集計と推移</span></button>
+      <button class="branch" data-to="export"><b>EXPORT</b><span>書き出しと復元</span></button>
+    </nav>
+  </section>
+
+  <section class="screen" data-screen="log" hidden>
+    <h1>LOG</h1>
+    <div id="days"></div>
+    <p class="actions"><button id="more">さらに前へ</button></p>
+  </section>
+
+  <section class="screen" data-screen="session" hidden>
+    <p><a href="#log" class="back">← LOG に戻る</a></p>
+    <h1>SESSION</h1>
+    <p id="sInfo" class="big2"></p>
+    <p id="sSub" class="muted"></p>
+    <p id="sSaved" class="muted small"></p>
+    <div id="sSets"></div>
+    <label for="sNote">メモ</label><textarea id="sNote" rows="3" placeholder="よかった感覚、次に試すこと"></textarea>
+    <p class="actions"><button id="sSave" class="primary">メモを保存</button><button id="sResume">このトレーニングを再開</button><button id="sDel" class="danger">この回を削除</button></p>
+  </section>
+
+  <section class="screen" data-screen="review" hidden>
+    <h1>REVIEW</h1>
+    <div class="row weeknav">
+      <button id="wkPrev" aria-label="前の週">←</button><span id="wkLabel" class="wk"></span><button id="wkNext" aria-label="次の週">→</button>
+    </div>
+    <p class="big" id="wkBig"></p>
+    <p class="muted" id="wkInfo"></p>
+    <h2>部位別 EFFECTIVE SETS</h2>
+    <ul class="bars" id="wkParts"></ul>
+    <p class="muted small">セット数 × 種目ごとの部位係数。ウォームアップは数えない。<span id="wkUnknown"></span></p>
+    <h2>推定1RMの推移</h2>
+    <label for="trEx" class="vh">種目</label><select id="trEx"></select>
+    <p class="read" id="trRead" aria-live="polite"></p>
+    <div class="chart" id="trBox"><svg id="trend" tabindex="0" role="img"></svg></div>
+    <div class="scroll"><table id="trTable"><thead><tr><th>日付</th><th>セット</th><th>推定1RM</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted small">Brzycki式。RPEがあれば余力を足す。RPEのないセットは余力0として計算するので、控えめに出る。</p>
+  </section>
+
+  <section class="screen" data-screen="export" hidden>
+    <h1>EXPORT</h1>
+    <p id="backupState" class="muted"></p>
+    <p class="actions"><button id="json" class="primary">JSONバックアップ</button></p>
+    <h2>CSV</h2>
+    <p class="actions"><button id="csvRec">Training Records の列</button><button id="csvSets">1セット1行</button><button id="csvLife">Life Log の列</button></p>
+    <p class="muted small">Training Records の列は、同じ条件のセットを1行にまとめ、ウォームアップを除く。1セット1行は全セットを時刻とIDつきで出す。Life Log の列は時間だけで、Life Log の DIGEST「TEMPO の CSV を取り込む」で読める。</p>
+    <h2>復元</h2>
+    <label for="restoreFile">JSONから復元</label>
+    <input type="file" id="restoreFile" accept="application/json,.json">
+    <div id="restorePlan" class="plan" hidden>
+      <p id="restoreMsg"></p>
+      <p class="actions"><button id="restoreGo" class="primary">取り込む</button><button id="restoreCancel">やめる</button></p>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="exercise" hidden>
+    <p><a href="#config" class="back">← 設定に戻る</a></p>
+    <h1>EXERCISE</h1>
+    <label for="xName">種目の名前</label><input id="xName" autocomplete="off">
+    <fieldset><legend>分類（複数可）</legend><div class="checks" id="xLifts"></div></fieldset>
+    <div class="fields">
+      <div><label for="xMaster">Exercise Master の種目名</label><input id="xMaster" autocomplete="off" placeholder="空なら種目の名前と同じ"></div>
+      <div><label for="xVar">バリエーション</label><input id="xVar" autocomplete="off"></div>
+      <div><label for="xLoad">負荷種別</label><select id="xLoad"></select></div>
+      <div><label for="xStep">重量の刻み（kg）</label><input id="xStep" inputmode="decimal"></div>
+      <div><label for="xReps">いつもの回数</label><input id="xReps" inputmode="numeric"></div>
+      <div><label for="xSets">いつものセット数</label><input id="xSets" inputmode="numeric"></div>
+      <div><label for="xRest">休憩の目安（秒）</label><input id="xRest" inputmode="numeric"></div>
+    </div>
+    <h2>部位係数（0〜2）</h2>
+    <div class="fields coefs" id="xCoef"></div>
+    <label class="chk"><input type="checkbox" id="xHidden">一覧に出さない（記録は残る）</label>
+    <p class="error" id="xErr" role="alert" hidden></p>
+    <p class="actions"><button id="xSave" class="primary">保存</button></p>
+  </section>
+
+  <section class="screen" data-screen="config" hidden>
+    <h1>SETTINGS</h1>
+    <h2>種目</h2>
+    <ul class="exs small" id="cfgExs"></ul>
+    <p class="actions"><a class="btn" href="#exercise/new">種目を足す</a></p>
+    <h2>時間</h2>
+    <div class="fields" id="nums"></div>
+    <h2>知らせ方</h2>
+    <label class="chk"><input type="checkbox" data-k="sound">休憩の目安を音で知らせる</label>
+    <label class="chk"><input type="checkbox" data-k="awake">記録中は画面を消さない</label>
+    <p class="actions"><button id="test">音を試す</button></p>
+    <h2>Life Log</h2>
+    <label for="act">CSVに書く活動名</label><input id="act" autocomplete="off">
+    <h2>保存</h2>
+    <dl class="kv"><dt>保存場所</dt><dd id="setStorage"></dd><dt>永続化</dt><dd id="setPersist"></dd><dt>版</dt><dd id="setVer"></dd></dl>
+    <p class="muted small">記録はこの端末のブラウザの中だけに置き、外へは送らない。</p>
+  </section>
+</main>
+
+<dialog id="ask" aria-labelledby="askMsg"><p id="askMsg"></p><p class="actions"><button id="askYes" class="primary"></button><button id="askNo">やめる</button></p></dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Amadeus Training 開発メモ（エージェント向け）
+
+- Amadeus の姉妹版。ビルドなし・外部ライブラリなし。外へ通信しない（CSP を緩めない）。
+- 記録の画面に分析・グラフを足さない（Training OS 企画書 第9節）。通常のセットは「セット完了」1回で終わるようにする。
+- 未記入の値を補わない。予定と実績を混ぜない。種目の id と set・session の id は変えない（将来の挙上速度の記録と結びつける）。
+- 書き込みは `app.js` の `inOrder()` を通す。入力途中の値は `tweak()` で変える。
+- 部位係数の正本は Notion の Exercise Master。`js/seed.js` を変えたら `SEEDED` を新しくする。
+- `css/style.css`・`js/merge.js` は Amadeus の複製。固有の分は `css/training.css` に書く。
+- `confirm()` を使わず `ask()` を使う（Artifact で動かないため）。設定の画面名は `#config`（`#settings` は Artifact で予約済み）。
+- データの形を変えたら `js/schema.js` の `SCHEMA` と `migrate()`、README を更新する。
+- JSファイルを足したら `sw.js` の `FILES` に足し、`CACHE` の番号を上げる。ほかのアプリの写しを消さない。
+- 実際の記録・バックアップ・CSV、個人や職場の情報をコミットしない。試験の値は架空にする。
+- 変更したら `npm test` を通す。入力欄16px以上・ボタン44px以上・横はみ出しなしを保つ。

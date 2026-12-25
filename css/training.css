@@ -1,0 +1,123 @@
+/* Amadeus Training 固有の分。共通の配色・起動演出は style.css（Amadeus の複製） */
+:root{--rest:#7fb3a6}                      /* 休憩の色（Amadeus Pomodoro と同じ） */
+*{min-width:0}
+main{max-width:1080px}
+.gear,input:not([type=checkbox]),select{min-height:44px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.small{font-size:13px}.error{color:var(--accent-hi)}.today{margin:0;color:var(--muted)}
+h1.lead{font-size:15px;font-weight:400;line-height:1.7}
+.back{display:inline-flex;align-items:center;min-height:44px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--fg);text-decoration:none}
+button:disabled{opacity:.4;cursor:default}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;padding:0}
+
+/* ---- 種目を選ぶ ---- */
+.branches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lifts .branch{padding-top:40px;padding-bottom:40px}
+.lifts .branch b{font-size:34px;font-weight:200;line-height:1.2}
+.lifts .branch span{font-size:13px}
+.now{border:1px solid var(--accent);background:var(--soft);border-radius:4px;padding:12px 16px;margin:12px 0 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.now p{margin:0}.now b{font-weight:400;letter-spacing:.25em;margin-right:8px}
+.exs{list-style:none;padding:0;margin:0}
+.exs a{display:flex;justify-content:space-between;align-items:center;gap:4px 16px;min-height:64px;padding:10px 4px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none}
+.exs b{font-size:18px;font-weight:500;overflow-wrap:anywhere}
+.exs span{color:var(--muted);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.exs a:hover b,.exs a:focus-visible b{color:var(--accent-hi)}
+.exs.small a{min-height:48px;padding:6px 4px}.exs.small b{font-size:15px}
+.exs .off b{color:var(--muted)}
+
+/* ---- セットを記録する ---- */
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center;margin-bottom:12px}
+.head h1{margin:0;letter-spacing:.12em;font-weight:400;overflow-wrap:anywhere}
+.head p{margin:0;grid-column:1/-1;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.focus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:start}
+.side h2:first-child{margin-top:0;border:0;padding-top:8px}
+.weigh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;justify-items:center}
+.step{width:60px;height:60px;padding:0;font-size:26px;font-weight:300;border-radius:50%}
+/* プレート：太い環の一区画が1セット。内側の細い環は休憩 */
+.dial{position:relative;aspect-ratio:1;width:min(100%,340px,calc(100dvh - 350px));min-width:172px;container-type:inline-size}
+.dial svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none}
+.dial .tick{stroke:#34343c;stroke-width:4;stroke-dasharray:.7 4.3}
+.dial .seg{stroke:var(--line);stroke-width:11;transition:stroke .3s}
+.dial .seg.on{stroke:var(--accent-hi)}
+.dial .seg.next{stroke:var(--soft)}
+.dial .resttrack{stroke:none}
+.dial .rest{stroke:var(--rest);stroke-width:2;stroke-dasharray:1000;stroke-dashoffset:1000}
+.dial .inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 15%}
+.dial .lbl{font-size:11px;letter-spacing:.25em;margin-right:-.25em;color:var(--accent-hi);white-space:nowrap}
+.dial .kg{width:100%;min-height:44px;padding:0;border:0;background:none;text-align:center;font-size:max(16px,23cqi);font-weight:200;line-height:1.1;font-variant-numeric:tabular-nums;border-radius:4px}
+.dial .on{font-size:13px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.dial .restinfo{font-size:13px;line-height:1.5;min-height:1.5em;color:var(--rest);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dial.flare svg{animation:flare .9s ease-out}
+@keyframes flare{0%{filter:drop-shadow(0 0 16px var(--accent-hi))}100%{filter:none}}
+.reps{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
+.reps p{margin:0;min-width:104px;text-align:center;color:var(--muted)}
+.reps b{font-size:28px;font-weight:300;color:var(--fg);font-variant-numeric:tabular-nums}
+.reps .step{width:52px;height:44px;border-radius:22px;font-size:22px}
+#done{display:block;width:100%;min-height:60px;font-size:18px;letter-spacing:.15em}
+.rpe{margin-top:12px}.rpe p{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:6px 12px;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--fg);box-shadow:inset 0 0 0 1px var(--accent)}
+#rpes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}#rpes button{padding:6px 0}
+.custom{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.setlist{list-style:none;padding:0;margin:0}
+.setlist a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;padding:6px 2px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none;font-variant-numeric:tabular-nums}
+.setlist .t,.setlist .k{color:var(--muted);font-size:13px}
+.setlist .v{overflow-wrap:anywhere}.setlist small{display:block;color:var(--muted);font-size:13px}
+.setlist .none{padding:10px 0;color:var(--muted)}
+.goal{margin:16px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}.goal.over{color:var(--accent-hi)}
+
+/* ---- 記録・集計 ---- */
+.day{display:block;border-top:1px solid var(--line);padding:12px 2px;color:var(--fg);text-decoration:none}
+.day h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:12px}
+.day h3 span{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.day p{margin:4px 0 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.day p b{color:var(--fg);font-weight:500}
+#sSets h2 small{float:right;font-weight:400;letter-spacing:0;font-size:13px}
+#sSets h2{letter-spacing:.08em;color:var(--fg)}
+.weeknav{align-items:center;flex-wrap:nowrap}.weeknav .wk{flex:1;text-align:center}
+.big{font-size:40px;font-weight:200;line-height:1.1;margin:24px 0 4px}
+.big2{font-size:26px;font-weight:200;line-height:1.3;margin:0}
+.bars{list-style:none;padding:0;margin:16px 0}
+.bars li{display:grid;grid-template-columns:96px minmax(0,1fr) 56px;gap:12px;align-items:center;min-height:32px;font-size:14px}
+.bars .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bars .b{display:block;height:10px;width:var(--w);background:var(--accent-hi);border-radius:0 3px 3px 0}
+.read{margin:14px 0 0;min-height:1.7em;font-variant-numeric:tabular-nums}.read b{font-size:24px;font-weight:300;margin-right:10px}
+.chart svg{display:block;width:100%;height:220px;touch-action:pan-y}
+.chart svg:focus-visible{outline:2px solid var(--accent)}
+.chart .grid{stroke:var(--line)}.chart text{fill:var(--muted);font-size:12px}
+.chart .line{fill:none;stroke:var(--accent-hi);stroke-width:2;stroke-linejoin:round}
+.chart .pt{fill:var(--accent-hi);stroke:var(--bg);stroke-width:2}
+.chart .cross{stroke:var(--muted);stroke-dasharray:2 3}
+.scroll{overflow-x:auto;max-height:320px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:400}
+th:last-child,td:last-child{text-align:right}
+.plan{border:1px solid var(--accent);background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:10px}.plan p{margin:0}.plan .actions{margin-top:10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;align-items:end}
+.coefs{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.checks{display:flex;flex-wrap:wrap;gap:4px 24px}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-weight:400;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+dialog{max-width:min(420px,calc(100vw - 32px));background:var(--panel);color:var(--fg);border:1px solid var(--accent);border-radius:10px;padding:18px 20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}dialog p{margin:0;white-space:pre-line;overflow-wrap:anywhere}dialog .actions{margin-top:16px}
+
+@media (max-width:760px){
+  .focus{grid-template-columns:minmax(0,1fr);gap:20px}
+  .branches{grid-template-columns:minmax(0,1fr)}
+  .lifts .branch{padding-top:20px;padding-bottom:20px}
+  .side h2:first-child{border-top:1px solid var(--line);padding-top:16px}
+}
+@media (max-width:420px){
+  .bar{gap:8px}.brand{letter-spacing:.2em}
+  .step{width:52px;height:52px}
+  .weigh{gap:4px}
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .coefs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .custom{grid-template-columns:1fr 1fr}.custom button{grid-column:1/-1}
+  .bars li{grid-template-columns:84px minmax(0,1fr) 44px;gap:8px}
+  .chips button{padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){.dial .seg{transition:none}.dial.flare svg{animation:none}}
