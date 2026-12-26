@@ -1,5 +1,5 @@
 // 演出・表示の調整値。演出は Amadeus と同じ値
-export const VERSION = 'v0.1.0';
+export const VERSION = 'v0.2.0';
 export const SPLASH = {
   enabled: true,           // A-UI-01 起動タイトル演出（タップ・キーでスキップ可）
   ms: 1900,
