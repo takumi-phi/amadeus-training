@@ -230,7 +230,8 @@ const setRows = list => [...list].sort(L.byTime).map(s => {
 function tick() {
   if (screen !== 'set' || !ex) return;
   const now = Date.now(), gone = lastSet ? now - Date.parse(lastSet.at) : -1, goal = lastSet ? restOf(lastSet) : 0, live = gone >= 0 && gone < 20 * 60e3;
-  $('restInfo').textContent = live ? 'REST ' + fmtClock(gone) + (goal ? ' / ' + fmtClock(goal) : '') : '';
+  const rest = live ? fmtClock(gone) : '', aim = live && goal ? ' / ' + fmtClock(goal) : '';
+  if ($('restInfo').textContent !== (live ? 'REST ' + rest + aim : '')) $('restInfo').replaceChildren(...(live ? ['REST ', Nixie.tubes(rest), aim] : []));
   $('restRing').style.strokeDashoffset = String(live && goal ? Math.round(1000 * (1 - Math.min(1, gone / goal))) : 1000);
   if (live && goal && gone >= goal && rung !== lastSet.id) { rung = lastSet.id; if (cfg.sound && gone - goal < 5000) signal.chime(); status('休憩の目安になりました'); }
   const sec = sessionStart ? (now - sessionStart) / 1000 : 0;
