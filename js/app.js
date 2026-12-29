@@ -123,6 +123,9 @@ const endSession = () => guard(inOrder(async () => {
 
 // ---- 種目を選ぶ ------------------------------------------------------------
 const sorted = list => list.sort((a, b) => a.order - b.order || a.created.localeCompare(b.created));
+// 全種目の一覧：SBD の分類順、その中は種目の順。分類が複数なら先に来る方に置く
+const liftRank = e => LIFTS.findIndex(l => e.lifts.includes(l[0]));
+const sortedSBD = list => sorted(list).sort((a, b) => liftRank(a) - liftRank(b));
 async function renderHome() {
   const a = await getActive(), sessions = await store.getAll('sessions'), sets = await store.getAll('sets');
   $('today').textContent = dayLabel(today());
@@ -311,7 +314,7 @@ let edit = null;
 async function renderEdit(id) {
   edit = await store.get('sets', id);
   if (!edit) return false;
-  const exs = sorted(await store.getAll('exercises')), a = await getActive();
+  const exs = sortedSBD(await store.getAll('exercises')), a = await getActive();
   $('eBack').href = a?.id === edit.sessionId ? link('set', edit.exId) : link('session', edit.sessionId);
   $('eInfo').textContent = dayLabel(lifeDay(edit.at, cfg.dayStart)) + ' ' + jstTime(Date.parse(edit.at)) + '・予定 ' + edit.plan.reps + '回×' + edit.plan.sets + 'セット';
   const list = exs.filter(e => !e.hidden || e.id === edit.exId).map(e => [e.id, e.lifts.join('/') + '｜' + e.name]);
@@ -409,7 +412,7 @@ async function renderReview() {
   const have = exs.filter(e => L.trend(sessions, sets, e.id, cfg.dayStart).length);
   $('trEx').hidden = !have.length;
   if (!have.some(e => e.id === trendId)) trendId = have.sort((a, b) => sets.filter(s => s.exId === b.id).length - sets.filter(s => s.exId === a.id).length)[0]?.id || '';
-  options($('trEx'), sorted(have).map(e => [e.id, e.lifts.join('/') + '｜' + e.name]), trendId);
+  options($('trEx'), sortedSBD(have).map(e => [e.id, e.lifts.join('/') + '｜' + e.name]), trendId);
   points = trendId ? L.trend(sessions, sets, trendId, cfg.dayStart).slice(-TREND_COUNT) : []; sel = points.length - 1;
   $('trTable').hidden = $('trBox').hidden = !points.length;
   $('trTable').tBodies[0].replaceChildren(...[...points].reverse().map(p => { const tr = el('tr'); tr.append(el('td', dayLabel(p.day)), el('td', L.setText(p.set)), el('td', p.v + 'kg')); return tr; }));
@@ -521,7 +524,7 @@ async function saveCfg(patch) {
 async function renderConfig() {
   for (const i of document.querySelectorAll('[data-k]')) if (i.type === 'checkbox') i.checked = cfg[i.dataset.k]; else i.value = cfg[i.dataset.k];
   $('act').value = cfg.act;
-  $('cfgExs').replaceChildren(...sorted(await store.getAll('exercises')).map(e => {
+  $('cfgExs').replaceChildren(...sortedSBD(await store.getAll('exercises')).map(e => {
     const li = el('li', null, e.hidden ? 'off' : ''), a = el('a'); a.href = link('exercise', e.id);
     a.append(el('b', e.name), el('span', e.lifts.join('/') + '　' + e.plan.reps + '×' + e.plan.sets + (e.hidden ? '　非表示' : ''))); li.append(a); return li;
   }));

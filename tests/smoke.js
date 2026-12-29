@@ -14,7 +14,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   const rows = (n, q = p) => q.waitForFunction(n => document.querySelectorAll('#setList a').length === n, n, {timeout: 5000}).then(() => true, () => false);
   const done = async n => { await p.click('#done'); const r = await rows(n); await p.clock.runFor(1500); await p.waitForFunction(() => !document.querySelector('#done').disabled); return r; };
   await p.goto(url); await at('');
-  ok((await p.locator('#lifts b').allTextContents()).join() === 'DL,SQ,BP', '起動するとBIG3の3つだけが並ぶ');
+  ok((await p.locator('#lifts b').allTextContents()).join() === 'SQ,BP,DL', '起動するとBIG3の3つだけがSBDの順に並ぶ');
   await p.locator('.branch[data-to="lift/BP"]').click(); await p.clock.runFor(1000); await at('#lift/BP');
   await p.locator('#exs a', {hasText: 'コンペティション'}).click(); await at('#set/bp-comp');
   ok(await p.inputValue('#kg') === '20' && await text('#reps') === '3' && await text('#setNo') === 'SET 1 / 3' && await text('#setPrev') === '前回の記録なし', 'いつもの構成 3×3 で始まる');
@@ -81,6 +81,8 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await go('#exercise/new'); await p.click('#xSave'); ok(await p.waitForSelector('#xErr:not([hidden])', {timeout: 5000}).then(() => true, () => false), '名前がないと保存しない');
   await p.fill('#xName', 'クローズグリップ'); await p.check('#xl-BP'); await p.fill('#xc-1', '1'); await p.click('#xSave'); await at('#config');
   await go('#lift/BP'); ok((await text('#exs')).includes('クローズグリップ'), '足した種目が並ぶ');
+  await go('#config');
+  ok(/^(SQ,)+(BP,)+(DL,)+$/.test((await p.locator('#cfgExs span').allTextContents()).map(x => x.slice(0, 2) + ',').join('')), '設定の種目一覧もSBDの順に並び、足した種目は分類の中に入る');
   await go('#exercise/bp-larsen'); await p.check('#xHidden'); await p.click('#xSave'); await at('#config'); await p.reload(); await at('#config'); await go('#lift/BP');
   ok(!(await text('#exs')).includes('ラーセン'), '隠した種目は再読込しても出ない');
 
